@@ -1,0 +1,64 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Xcode and Swift build output
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcarchive
+*.dSYM/
+*.ipa
+*.app/
+.build/
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+
+# Android Studio and Gradle
+.gradle/
+local.properties
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.hprof
+
+# IDE and machine-specific settings
+.idea/
+.vscode/
+.fleet/
+*.iml
+*.code-workspace
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.mobileprovision
+*.pem
+*.key
+*.p8
+
+# Logs, temporary files, and editor backups
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Crash reports and test results
+*.crash
+*.xcresult/
