@@ -8,7 +8,7 @@
 |---|---|---|
 | Mac 构建与测试 | Xcode、macOS SDK | ✅ Xcode 27.x 与 macOS 27.x SDK 可用 |
 | Android 构建与模拟测试 | Android Studio、SDK、`adb`、API 37 模拟器 | ✅ 已安装；`Android emulator` 可用 |
-| 真机验证 | Android device Android device、Android 16/API 36、USB 调试 | ✅ ADB 已识别并授权 |
+| 真机验证 | 实体 Android 设备、Android 16/API 36、USB 调试 | ✅ ADB 已识别并授权 |
 | 局域网通信 | Mac 与手机连接同一可信 Wi-Fi | 🟨 本机 TCP 回环已测；双机 Wi-Fi 待验证 |
 
 ## 协议与安全
@@ -36,4 +36,4 @@
 
 ## 阶段 0 实验进度
 
-已通过：命名临时 pasteboard 的固定标记写入/读回；Mac 本机 TCP 合成消息与 ACK；API 37 模拟器及 Android device Android device（Android 16/API 36）前台读取成功、后台探针返回空。尚未通过或未执行：通用 pasteboard 变化监测、Android 收到文本后的写入体验及 Keystore、双机 Wi-Fi、mDNS、TLS 证书固定与配对。具体环境、风险和待办步骤见 [feasibility.md](feasibility.md)。
+已通过：命名临时 pasteboard 的固定标记写入/读回；Mac 本机 TCP 合成消息与 ACK；API 37 模拟器及实体 Android 设备（Android 16/API 36）前台读取成功、后台探针返回空。尚未通过或未执行：通用 pasteboard 变化监测、Android 收到文本后的写入体验及 Keystore、双机 Wi-Fi、mDNS、TLS 证书固定与配对。具体环境、风险和待办步骤见 [feasibility.md](feasibility.md)。
