@@ -1,6 +1,6 @@
 # ClipBridge 可行性验证（阶段 0）
 
-状态：初步调查及 Android 17 模拟器、实体 Android 16 设备剪贴板探针完成；局域网与安全互操作实验待完成。本文不是客户端实现，也不代表阶段 0 已验收。
+状态：初步调查及剪贴板探针完成；Android 原生 NSD 已发现 Mac 发布的测试服务。双向连接与安全互操作实验待完成。本文不是客户端实现，也不代表阶段 0 已验收。
 
 日期：2026-12-14  
 范围：个人使用的 Android ↔ macOS，同一可信局域网，纯文本，不使用云中继，不保存剪贴板历史。
@@ -9,7 +9,7 @@
 
 目标可行，但“Android 复制后无操作、后台自动同步”不能作为可靠承诺。建议先验证并实现 Android 用户主动发送、Mac 收到后更新系统剪贴板；Mac → Android 的自动接收和写入需依目标手机、应用前后台状态继续实测。
 
-Mac 的系统 API、本机 TCP 回环及通用剪贴板变化计数和合成文本读写均有初步验证。Android 浏览器到 Mac 临时服务的单向局域网 TCP 也已通过。API 37 模拟器与实体 Android 设备（Android 16/API 36）都验证了前台可读、回到主屏幕后后台检查为空；尚未验证反向连接、mDNS、跨设备 TLS 和配对。
+Mac 的系统 API、本机 TCP 回环及通用剪贴板变化计数和合成文本读写均有初步验证。Android 浏览器到 Mac 临时服务的单向局域网 TCP 已通过；实体 Android 设备上的原生 `NsdManager` 探针也发现了 Mac 发布的测试服务。API 37 模拟器与实体 Android 设备（Android 16/API 36）都验证了前台可读、回到主屏幕后后台检查为空；尚未验证发现后的服务解析与连接、反向连接、跨设备 TLS 和配对。
 
 ## 环境检查
 
@@ -58,7 +58,7 @@ Mac 的系统 API、本机 TCP 回环及通用剪贴板变化计数和合成文�
 - Apple 的 Bonjour 注册、浏览和解析需要本地网络授权；应用须声明本地网络用途和 Bonjour 服务类型。[Apple：本地网络隐私说明](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)
 - Android 17（API 37）起，目标 API 37 的应用进行本地网络 TCP/UDP 通信通常需要 `ACCESS_LOCAL_NETWORK`；`NsdManager` 的系统服务选择器可让用户选择一个 mDNS 服务，避免广泛扫描权限。[Android：本地网络权限](https://developer.android.com/privacy-and-security/local-network-permission)
 - 目标手机是 Android 16（API 36 代际）；Android 17 的强制授权行为不能直接代表该手机。Android 16 的本地网络 opt-in 测试路径已被新版官方说明标为过渡方案，仍需在实体设备上实测其实际系统行为。
-- 尚未在 Mac 与 Android 之间发布/发现 Bonjour 服务或测试应用协议。访客网络和客户端隔离行为也未单独验证。
+- Mac 使用系统 DNS-SD 工具成功发布了临时测试服务；实体 Android 设备上的原生 `NsdManager` 探针返回 `service_found=true`。这验证了当前同一 Wi-Fi 下的 Bonjour/mDNS 服务发现路径，不验证发现后的服务解析、TCP 连接或应用协议。先前 `.local` 主机名解析探针失败，因此不能据此声称 Android 通用 `.local` 解析可用。访客网络和客户端隔离行为也未单独验证。
 
 ## 风险与建议
 
@@ -66,7 +66,7 @@ Mac 的系统 API、本机 TCP 回环及通用剪贴板变化计数和合成文�
 |---|---|---|
 | Android 后台自动读取剪贴板 | 高 | 官方限制与 API 37 模拟器、实体 Android 16 设备实测均显示后台检查为空；以用户主动打开应用并点击“发送剪贴板”为首版可靠流程，不做隐蔽监听 |
 | Android 后台接收/写入体验 | 中高 | 进程存活、通知和系统剪贴板行为尚未在目标手机实测；先以 Android 前台接收作为验收基线 |
-| mDNS 与局域网可达性 | 中高 | Android → Mac 的基本 TCP 已实测；反向连接、Bonjour/mDNS、访客网络隔离和 API 37 授权路径待验证；保留手动地址作为发现失败的备选 |
+| mDNS 与局域网可达性 | 中 | Android → Mac 的基本 TCP 和当前网络下 Bonjour/mDNS 服务发现已实测；发现后的连接、反向连接、访客网络隔离和 API 37 授权路径待验证；保留手动地址作为发现失败的备选 |
 | TLS、设备身份和配对互操作 | 高 | ADR 与安全设计草案倾向证书 TLS + QR 公钥指纹固定 + Android 设备签名；架构草案仍保留外部 PSK 表述，阶段 1 审核时必须统一。仍需实测 TLS 1.3、错误 pin 拒绝、P-256 签名和撤销。exporter 安全码只有在两端验证一致后才可采用；不自制密码协议 |
 | 剪贴板监听与循环同步 | 中 | 通用 pasteboard 的变化计数及单次合成文本读写已验证；App 中的持续监测、接收后抑制回传仍待实验 |
 
