@@ -27,4 +27,4 @@ Mac 用 Bonjour 发布固定服务类型（例如 `_clipbridge._tcp`，最终名
 
 ## 已知风险与待决
 
-配对、密钥及 TLS 身份方案见 security.md；消息顺序与冲突规则见 protocol.md。必须在阶段 2 前验证两端 TLS 1.3 外部 PSK+(EC)DHE、TLS exporter 和密钥曲线的互操作；不通过则停在设计/技术验证，不做自制密码协议。另需真机验证不同 Wi-Fi（客户端隔离、访客网）、防火墙、休眠、Android 进程回收、系统剪贴板自动写入。项目没有阶段 0 报告，本项目亦未做以上设备实验。
+配对、密钥及 TLS 身份方案见 security.md；消息顺序与冲突规则见 protocol.md。必须在客户端开发前完成跨平台 TLS/配对互操作和真机验证；不通过则停在设计/技术验证，不做自制密码协议。TLS 外部 PSK、证书 TLS 与 exporter 方案在现有设计文档间有待审核统一。阶段 0 初步结果见 [feasibility.md](feasibility.md)；双机及安全互操作实验尚未完成。

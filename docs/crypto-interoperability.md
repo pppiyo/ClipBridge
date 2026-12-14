@@ -39,13 +39,15 @@
 9. OpenSSL [TLS 1.3 PSK callbacks](https://docs.openssl.org/master/man3/SSL_CTX_set_psk_client_callback/) 与 [`SSL_export_keying_material`](https://docs.openssl.org/master/man3/SSL_export_keying_material/)：官方文档说明 TLS 1.3 PSK session callback 和 exporter。
 10. IETF [RFC 8446 TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446)、[RFC 9257 PSK 使用指南](https://www.rfc-editor.org/rfc/rfc9257)、[RFC 8844 TLS exporter channel binding](https://www.rfc-editor.org/rfc/rfc8844)。
 
-## 本机环境评估
+## 历史本机环境评估（阶段 1.2 快照）
+
+以下环境和实验记录对应本文件最初调查时的快照；已由 [阶段 0 可行性报告](feasibility.md) 中 2026-12-14 的当前环境检查更新。不可将下述旧机器状态当作当前状态。
 
 调查命令检查到：macOS 15.x，Xcode 命令行工具路径 `/Library/Developer/CommandLineTools`，Swift 命令存在，OpenSSL 3.3.1（Homebrew，<REDACTED>），Java 存在。Android `adb`、Gradle、Kotlin 命令及 Android SDK 环境变量未发现。`xcodebuild -version` 因当前选择的是 Command Line Tools 而不是完整 Xcode 失败；所以不能在本机建立常规 Xcode 工程构建测试。
 
 OpenSSL CLI 的 help 明确具有 `-tls1_3`、`-psk`、`-keymatexport` 选项；本机 OpenSSL 头文件/库存在。可在本机验证 OpenSSL↔OpenSSL TLS 1.3 PSK、应用数据与 exporter；这不能证明 Apple Network.framework↔Android TLS 栈互操作，也不能证明 Android Keystore 签名。
 
-最小本地握手尝试使用 loopback `localhost:18443` 和虚构 PSK `001122...eeff`、测试字符串 `synthetic-test-payload`。沙箱对本地 TCP bind/connect 返回 `Operation not permitted`，实验未建立连接。已停止实验进程，临时目录已删除；未尝试提权或换用真实网络。故本轮**没有实际握手、测试数据交换或 exporter 一致性结果**。
+当时的最小本地握手尝试使用 loopback `localhost:18443` 和虚构 PSK `001122...eeff`、测试字符串 `synthetic-test-payload`。当时沙箱阻止本机 TCP，实验未建立连接。当前受控环境已通过独立的纯 TCP 回环测试，但 TLS 和 Android 互操作仍未验证；最新记录见 [阶段 0 可行性报告](feasibility.md)。
 
 ## 验证状态表
 
@@ -63,11 +65,11 @@ OpenSSL CLI 的 help 明确具有 `-tls1_3`、`-psk`、`-keymatexport` 选项；
 
 选择 B，不选择 A：A 在 Apple 原生 TLS 栈上有明确 TLS 1.3 PSK 限制，Android 外部 PSK 配置入口也未从官方公共 API 文档确认。选择 B 而非 C：证书 TLS、Keychain/Keystore 和签名 API 已由两平台维护，减少额外密码协议依赖。替代 B 的简化路径是仅用标准证书 TLS + QR 公钥 pin，仍保留应用层 Android 签名身份，但不依赖 exporter；客户端可在实验后决定安全码是否有足够必要性。不得把外部库是否“支持 TLS”误当作支持 TLS 1.3 外部 PSK。
 
-## 阶段 2 前的门槛
+## 阶段 2 前的门槛（阶段 1.2 原建议）
 
 1. 在可运行 Network.framework TLS 的完整 Xcode 环境及 Android API 31+ 模拟器/手机上，用临时证书和虚构测试数据验证 TLS 1.3、连接数据交换、exporter 相等。
 2. Android Keystore 生成 P-256 临时签名密钥，Mac 验证正确签名；错误公钥、错误签名、错误证书 pin 均拒绝。
 3. 验证安全码从 exporter 取值的两端一致，且用户确认前不登记设备。安全码不得成为密钥。
 4. 若 exporter 互操作不成立，去掉 exporter 依赖或使用双方支持的成熟 TLS 库；不可自行拼 HMAC/KDF/握手。
 
-本机当前网络沙箱阻止 loopback socket，Android 工具链缺失且 Xcode 不完整。因此阶段 1.2 的实际跨平台互操作未完成，阶段 2 不建议开始客户端实现；完成以上最小验证后再决定。
+阶段 1.2 的实际跨平台互操作未完成。环境状态已在 [阶段 0 可行性报告](feasibility.md) 更新；本文件中的旧 Xcode/loopback 限制不代表当前状态。安全码/exporter 是否作为强制项，应在阶段 1 方案审核时统一。

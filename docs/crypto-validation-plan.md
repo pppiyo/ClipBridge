@@ -12,7 +12,7 @@ Mac 作为 TLS 1.3 服务端，证书/私钥用于服务器身份；Android 首�
 
 | 项目 | 推荐 API | 官方资料能确认 | 尚未确认 |
 |---|---|---|---|
-| Mac TLS 1.3 server | macOS Network.framework `NWListener` + `NWProtocolTLS.Options` / `sec_protocol_options_set_min_tls_protocol_version`，设置 TLS 1.3 上下限 | Apple TN3151 说 Network.framework 2019 年加入 TLS 1.3；Apple 有 TLS listener / identity 示例 | 本机 macOS 15.x 的 TLS 1.3 server 实际协商、WebSocket 栈组合和证书 pin callback |
+| Mac TLS 1.3 server | macOS Network.framework `NWListener` + `NWProtocolTLS.Options` / `sec_protocol_options_set_min_tls_protocol_version`，设置 TLS 1.3 上下限 | Apple TN3151 说 Network.framework 2019 年加入 TLS 1.3；Apple 有 TLS listener / identity 示例 | 当前 macOS 27.x 的 TLS 1.3 server 实际协商、WebSocket 栈组合和证书 pin callback；见 [阶段 0 报告](feasibility.md) |
 | Mac 证书私钥 | `SecKey`/`SecIdentity` 保存 Keychain；以证书公钥作为服务身份；Secure Enclave 可用时生成 P-256 signing key | Apple 文档支持 Keychain identity 和 Secure Enclave P-256 签名；不是所有 Mac 都有 Secure Enclave | 当前机器是否支持硬件保护；Network.framework listener 对 Keychain identity 的具体配置和生命周期 |
 | Android TLS 客户端 | `SSLContext` / `SSLSocket`，强制 `TLSv1.3`；在标准 trust validation 中核对二维码固定公钥（不能接受全部证书） | Android `SSLSocket` 文档列明 API 29+ TLS 1.3 | Android 版本/厂商 TLS provider 实际协商，证书 pin 实际回调/实现 |
 | Android 设备签名 | `KeyPairGenerator` provider `AndroidKeyStore` + `KeyGenParameterSpec`，EC `secp256r1`，`Signature` `SHA256withECDSA` | Android 官方 KeyGenParameterSpec 给出 P-256 ECDSA 完整生成/签名示例；私钥材料不可读出 | 目标设备是否硬件保护；跨平台 ECDSA 签名编码（DER）与 Mac Security 验签的互通 |
@@ -40,19 +40,19 @@ Mac challenge ID 标记为单次使用，认证通过或失败后消费；至少
 
 ### 现在必须安装
 
-**没有必须立即安装的软件。** 先按当前已安装工具完成文档/环境审查；不要仅为猜测性验证安装组件。
+**尚未安装额外软件。** 要完成阶段 0 Android 实验，需安装 Android Studio、Android SDK、Platform Tools/`adb`、Build Tools 和 API 37 Emulator；按项目规则由用户执行安装。
 
-### 进入 Mac 客户端开发时
+### Mac 客户端与 TLS 互操作实验
 
-- 安装完整 Xcode（含 macOS SDK、Network/Security framework SDK、Simulator 与 Xcode 构建工具）。目前 `xcodebuild` 因 active developer directory 指向 Command Line Tools 而不可用。
-- 只有在要验证当前沙箱被禁止的 loopback 网络实验时，才需要在获得允许本地 socket 的受控开发环境运行；不要为绕过安全限制自行提权。
-- OpenSSL 3.3.1 可用于独立参考实验和生成临时测试证书，但不是方案 B 客户端的必需依赖。不要把 OpenSSL 测试等同于 Apple Network.framework 实测。
+- 当前已检测到完整 Xcode 27.x 与 macOS 27.x SDK；尚未执行 Network.framework TLS listener/pinning 实验。完整当前环境记录见 [阶段 0 报告](feasibility.md)。
+- 本机 TCP 回环在受控环境下已用合成消息验证；这不能替代 Network.framework TLS 1.3、证书固定或 Android 互操作测试。
+- OpenSSL 可用于独立参考实验和生成临时测试证书，但不是方案 B 客户端的必需依赖。不要把 OpenSSL 测试等同于 Apple Network.framework 实测。
 
 ### 进入 Android 开发时
 
 - Android Studio（含 Android SDK Platform、Build Tools、Platform Tools/`adb`、Android Emulator 和目标 API system image）；安装渠道及版本由负责人后续确认，不在本轮安装。
 - Kotlin/Gradle 使用 Android Studio 项目模板所配套的版本；不必单独先安装全局 Gradle 或 Kotlin。
-- 至少一个 Android API 31+ 模拟器用于 TLS exporter API 测试；至少一台代表性真机用于厂商 Keystore/硬件保护验证。Android TLS 1.3 最低 API 29，但 exporter 需 API 31+。
+- 建议 API 37 Android Emulator 覆盖 TLS exporter 与 Android 17 本地网络权限路径；至少一台真机用于厂商 Keystore/硬件保护验证。Android TLS 1.3 最低 API 29，exporter 接口从 API 31 起可用。
 
 ## A–G 最小互操作实验
 
@@ -123,4 +123,4 @@ Mac challenge ID 标记为单次使用，认证通过或失败后消费；至少
 
 ## 阶段 2 进入条件
 
-阶段 2 的 Mac 最小客户端开发开始前，至少完成 A、B、C、F 的本机/模拟器测试，并可明确验证服务端 TLS 版本、公钥 pin 错误拒绝和双向数据交换。Android 客户端阶段开始前必须完成 D、E、F、G（D/G 含真机 Keystore 属性检查）。若要把六位码列为正式配对步骤，还必须验证双方 TLS exporter 输出一致；否则首版采用 QR 指纹+TLS 身份+双方确认，不显示六位码。任何失败都回到方案/环境验证，不通过关闭验证、接受任意证书或自制密码算法来“修通”。
+阶段 2 的 Mac 最小客户端开发开始前，至少完成 A、B、C、F 的本机/模拟器测试，并明确验证 TLS 版本、公钥 pin 错误拒绝和双向数据交换。Android 客户端阶段开始前完成 D、E、F、G（D/G 含真机 Keystore 属性检查）。TLS exporter/六位安全码是可选项；只有两端导出值互操作验证通过才可采用，否则不显示安全码。任何失败都回到方案/技术验证，不通过关闭验证、接受任意证书或自制密码算法来“修通”。
