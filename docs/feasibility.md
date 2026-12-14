@@ -9,7 +9,7 @@
 
 目标可行，但“Android 复制后无操作、后台自动同步”不能作为可靠承诺。建议先验证并实现 Android 用户主动发送、Mac 收到后更新系统剪贴板；Mac → Android 的自动接收和写入需依目标手机、应用前后台状态继续实测。
 
-Mac 的系统 API、本机 TCP 回环及通用剪贴板变化计数和合成文本读写均有初步验证。API 37 模拟器与实体 Android 设备（Android 16/API 36）都验证了前台可读、回到主屏幕后后台检查为空；尚未验证 Mac 与实体手机之间的 mDNS、跨设备 TLS 和配对。
+Mac 的系统 API、本机 TCP 回环及通用剪贴板变化计数和合成文本读写均有初步验证。Android 浏览器到 Mac 临时服务的单向局域网 TCP 也已通过。API 37 模拟器与实体 Android 设备（Android 16/API 36）都验证了前台可读、回到主屏幕后后台检查为空；尚未验证反向连接、mDNS、跨设备 TLS 和配对。
 
 ## 环境检查
 
@@ -21,7 +21,7 @@ Mac 的系统 API、本机 TCP 回环及通用剪贴板变化计数和合成文�
 | Android 工具链 | Android Studio、API 37 SDK/系统映像、Build Tools 36.0.0 和 ADB 37.0.3 已安装；Studio 自带 Java Runtime |
 | Android 模拟器 | `Medium_Phone_API_37.0` 已启动，ADB 识别为 `Android emulator`；Android 17/API 37 |
 | Android 手机 | 实体 Android 设备、Android 16/API 36；ADB 已识别并获授权 |
-| 同一 Wi-Fi | 本轮无法确认；系统未能读取当前 Wi-Fi 状态 |
+| 同一 Wi-Fi | 用户确认 Mac 与 Android 手机接入同一 Wi-Fi；单向 TCP 探针成功 |
 
 ## 最小实验
 
@@ -39,6 +39,12 @@ Mac 的系统 API、本机 TCP 回环及通用剪贴板变化计数和合成文�
 - 获准在受控环境重跑后，本机 TCP 收发固定合成消息和 ACK 成功。
 - 这只证明 Mac 本机 loopback TCP 可用；不证明 Wi-Fi 跨设备通信、Bonjour/mDNS、TLS 或配对。
 
+### 跨设备 TCP
+
+- 在用户确认 Mac 与 Android 手机接入同一 Wi-Fi 后，Android 浏览器访问 Mac 上限时启动的临时 HTTP 探针，页面返回固定成功标记。
+- 结果：Android → Mac 的基本局域网 TCP 可达。测试未使用 ADB 传输正文，没有读取剪贴板，也没有记录本地 IP 或访问地址。
+- 这不验证 Mac → Android、Bonjour/mDNS、TLS、证书固定、配对或应用协议。探针结束后临时服务关闭。
+
 ### Android 剪贴板与后台限制
 
 - Android 官方说明：Android 10（API 29）及以上限制后台应用读取前台应用剪贴板内容；因此应把 Android 打开应用后主动点按发送作为可靠基线。[Android：安全处理剪贴板](https://developer.android.com/privacy-and-security/risks/secure-clipboard-handling)
@@ -52,7 +58,7 @@ Mac 的系统 API、本机 TCP 回环及通用剪贴板变化计数和合成文�
 - Apple 的 Bonjour 注册、浏览和解析需要本地网络授权；应用须声明本地网络用途和 Bonjour 服务类型。[Apple：本地网络隐私说明](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)
 - Android 17（API 37）起，目标 API 37 的应用进行本地网络 TCP/UDP 通信通常需要 `ACCESS_LOCAL_NETWORK`；`NsdManager` 的系统服务选择器可让用户选择一个 mDNS 服务，避免广泛扫描权限。[Android：本地网络权限](https://developer.android.com/privacy-and-security/local-network-permission)
 - 目标手机是 Android 16（API 36 代际）；Android 17 的强制授权行为不能直接代表该手机。Android 16 的本地网络 opt-in 测试路径已被新版官方说明标为过渡方案，仍需在实体设备上实测其实际系统行为。
-- 本轮没有在 Mac 与 Android 之间发布/发现服务或建立连接。家用路由器的访客网络和客户端隔离也尚未验证。
+- 尚未在 Mac 与 Android 之间发布/发现 Bonjour 服务或测试应用协议。访客网络和客户端隔离行为也未单独验证。
 
 ## 风险与建议
 
@@ -60,13 +66,13 @@ Mac 的系统 API、本机 TCP 回环及通用剪贴板变化计数和合成文�
 |---|---|---|
 | Android 后台自动读取剪贴板 | 高 | 官方限制与 API 37 模拟器、实体 Android 16 设备实测均显示后台检查为空；以用户主动打开应用并点击“发送剪贴板”为首版可靠流程，不做隐蔽监听 |
 | Android 后台接收/写入体验 | 中高 | 进程存活、通知和系统剪贴板行为尚未在目标手机实测；先以 Android 前台接收作为验收基线 |
-| mDNS 与局域网可达性 | 中高 | Apple/Android 都有本地网络权限要求；访客网络、路由器隔离和 API 37 授权路径待真机验证；保留手动地址作为发现失败的备选 |
+| mDNS 与局域网可达性 | 中高 | Android → Mac 的基本 TCP 已实测；反向连接、Bonjour/mDNS、访客网络隔离和 API 37 授权路径待验证；保留手动地址作为发现失败的备选 |
 | TLS、设备身份和配对互操作 | 高 | ADR 与安全设计草案倾向证书 TLS + QR 公钥指纹固定 + Android 设备签名；架构草案仍保留外部 PSK 表述，阶段 1 审核时必须统一。仍需实测 TLS 1.3、错误 pin 拒绝、P-256 签名和撤销。exporter 安全码只有在两端验证一致后才可采用；不自制密码协议 |
 | 剪贴板监听与循环同步 | 中 | 通用 pasteboard 的变化计数及单次合成文本读写已验证；App 中的持续监测、接收后抑制回传仍待实验 |
 
 ## 完成阶段 0 还需的验证
 
-1. 在 Mac 与手机接入同一可信 Wi-Fi 后，使用合成测试值验证双向 TCP/TLS、Bonjour/mDNS 发现及错误凭证拒绝；再检查访客网络或客户端隔离（可选）。
+1. 使用合成测试值验证 Mac → Android 连接、双向 TLS、Bonjour/mDNS 发现及错误凭证拒绝；再检查访客网络或客户端隔离（可选）。Android → Mac 基本 TCP 已由临时 HTTP 探针验证。
 2. 在实体 Android 设备上验证收到文本后的前台/后台写入提示，并在应用集成测试中验证持续监测与循环抑制。Mac 通用 pasteboard 的单次合成读写、变化计数及 Android 前台/后台读取限制已有初步验证。测试不记录剪贴板正文。
 3. 完成 TLS 证书 pin、Android P-256 签名/挑战、重放拒绝和撤销实验；exporter 安全码保持可选。
 
