@@ -7,7 +7,7 @@
 | 项目 | 检测所需工具/条件 | 状态 |
 |---|---|---|
 | Mac 构建与测试 | Xcode、macOS SDK | ✅ Xcode 27.x 与 macOS 27.x SDK 可用 |
-| Android 构建与模拟测试 | Android Studio、SDK、`adb`、API 37 模拟器 | ⬜ 未检测到；待安装 |
+| Android 构建与模拟测试 | Android Studio、SDK、`adb`、API 37 模拟器 | ✅ 已安装；`Android emulator` 可用 |
 | 真机验证 | Android 手机、USB 数据线；手机型号与 Android 版本 | 🟨 手机已有；型号、系统版本、数据线与连接待确认 |
 | 局域网通信 | Mac 与手机连接同一可信 Wi-Fi | 🟨 本机 TCP 回环已测；双机 Wi-Fi 待验证 |
 
@@ -36,4 +36,4 @@
 
 ## 阶段 0 实验进度
 
-已通过：命名临时 pasteboard 的固定标记写入/读回；Mac 本机 TCP 合成消息与 ACK。尚未通过或未执行：通用 pasteboard 变化监测、Android 前后台 ClipboardManager、Android 真机 Keystore、双机 Wi-Fi、mDNS、TLS 证书固定与配对。具体环境、风险和待办步骤见 [feasibility.md](feasibility.md)。
+已通过：命名临时 pasteboard 的固定标记写入/读回；Mac 本机 TCP 合成消息与 ACK；API 37 模拟器前台剪贴板读取，且后台探针返回空。尚未通过或未执行：通用 pasteboard 变化监测、Android 真机剪贴板及 Keystore、双机 Wi-Fi、mDNS、TLS 证书固定与配对。具体环境、风险和待办步骤见 [feasibility.md](feasibility.md)。

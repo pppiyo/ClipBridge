@@ -40,7 +40,7 @@ Mac challenge ID 标记为单次使用，认证通过或失败后消费；至少
 
 ### 现在必须安装
 
-**尚未安装额外软件。** 要完成阶段 0 Android 实验，需安装 Android Studio、Android SDK、Platform Tools/`adb`、Build Tools 和 API 37 Emulator；按项目规则由用户执行安装。
+阶段 0 所需 Android Studio、Android SDK、Platform Tools/`adb`、Build Tools 和 API 37 Emulator 已安装；模拟器剪贴板探针结果见 [阶段 0 报告](feasibility.md)。
 
 ### Mac 客户端与 TLS 互操作实验
 
@@ -50,7 +50,7 @@ Mac challenge ID 标记为单次使用，认证通过或失败后消费；至少
 
 ### 进入 Android 开发时
 
-- Android Studio（含 Android SDK Platform、Build Tools、Platform Tools/`adb`、Android Emulator 和目标 API system image）；安装渠道及版本由负责人后续确认，不在本轮安装。
+- Android Studio 的 SDK Manager 已提供 API 37 平台、Build Tools 36.0.0、Platform Tools 和 API 37 Emulator；后续互操作还需实体手机。
 - Kotlin/Gradle 使用 Android Studio 项目模板所配套的版本；不必单独先安装全局 Gradle 或 Kotlin。
 - 建议 API 37 Android Emulator 覆盖 TLS exporter 与 Android 17 本地网络权限路径；至少一台真机用于厂商 Keystore/硬件保护验证。Android TLS 1.3 最低 API 29，exporter 接口从 API 31 起可用。
 
