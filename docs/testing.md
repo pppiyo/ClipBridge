@@ -36,4 +36,4 @@
 
 ## 阶段 0 实验进度
 
-已通过：命名临时 pasteboard 的固定标记写入/读回；Mac 通用 pasteboard 变化计数探针；Mac 本机 TCP 合成消息与 ACK；API 37 模拟器及实体 Android 设备（Android 16/API 36）前台读取成功、后台探针返回空。尚未通过或未执行：Mac 通用 pasteboard 正文读取/写入、Android 收到文本后的写入体验及 Keystore、双机 Wi-Fi、mDNS、TLS 证书固定与配对。具体环境、风险和待办步骤见 [feasibility.md](feasibility.md)。
+已通过：命名临时 pasteboard 的固定标记写入/读回；Mac 通用 pasteboard 变化计数及单次合成文本读写探针；Mac 本机 TCP 合成消息与 ACK；API 37 模拟器及实体 Android 设备（Android 16/API 36）前台读取成功、后台探针返回空。尚未通过或未执行：App 持续监测与循环抑制、Android 收到文本后的写入体验及 Keystore、双机 Wi-Fi、mDNS、TLS 证书固定与配对。具体环境、风险和待办步骤见 [feasibility.md](feasibility.md)。
