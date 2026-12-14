@@ -8,7 +8,7 @@
 |---|---|---|
 | Mac 构建与测试 | Xcode、macOS SDK | ✅ Xcode 27.x 与 macOS 27.x SDK 可用 |
 | Android 构建与模拟测试 | Android Studio、SDK、`adb`、API 37 模拟器 | ✅ 已安装；`Android emulator` 可用 |
-| 真机验证 | Android 手机、USB 数据线；手机型号与 Android 版本 | 🟨 手机已有；型号、系统版本、数据线与连接待确认 |
+| 真机验证 | Android device、USB 数据线、USB 调试 | 🟨 型号和 Android 16 已提供；尚未通过 ADB 连接 |
 | 局域网通信 | Mac 与手机连接同一可信 Wi-Fi | 🟨 本机 TCP 回环已测；双机 Wi-Fi 待验证 |
 
 ## 协议与安全

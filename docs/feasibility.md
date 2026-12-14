@@ -20,7 +20,7 @@ Mac 的系统 API 和本机 TCP 回环均有初步证据。API 37 模拟器验�
 | Xcode 模拟器 | `simctl` 无法连接 CoreSimulator 服务；本项目 Android ↔ macOS 阶段不依赖 iOS 模拟器 |
 | Android 工具链 | Android Studio、API 37 SDK/系统映像、Build Tools 36.0.0 和 ADB 37.0.3 已安装；Studio 自带 Java Runtime |
 | Android 模拟器 | `Medium_Phone_API_37.0` 已启动，ADB 识别为 `Android emulator`；Android 17/API 37 |
-| Android 手机 | 用户有一台实体手机；本轮未连接到 Mac，型号和 Android 版本未知 |
+| Android 手机 | Android device、Android 16（用户提供）；ADB 当前未发现实体手机，USB 调试连接待验证 |
 | 同一 Wi-Fi | 本轮无法确认；系统未能读取当前 Wi-Fi 状态 |
 
 ## 最小实验
@@ -47,6 +47,7 @@ Mac 的系统 API 和本机 TCP 回环均有初步证据。API 37 模拟器验�
 
 - Apple 的 Bonjour 注册、浏览和解析需要本地网络授权；应用须声明本地网络用途和 Bonjour 服务类型。[Apple：本地网络隐私说明](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)
 - Android 17（API 37）起，目标 API 37 的应用进行本地网络 TCP/UDP 通信通常需要 `ACCESS_LOCAL_NETWORK`；`NsdManager` 的系统服务选择器可让用户选择一个 mDNS 服务，避免广泛扫描权限。[Android：本地网络权限](https://developer.android.com/privacy-and-security/local-network-permission)
+- 目标手机是 Android 16（API 36 代际）；Android 17 的强制授权行为不能直接代表该手机。Android 16 的本地网络 opt-in 测试路径已被新版官方说明标为过渡方案，仍需在 Android device 上实测其实际系统行为。
 - 本轮没有在 Mac 与 Android 之间发布/发现服务或建立连接。家用路由器的访客网络和客户端隔离也尚未验证。
 
 ## 风险与建议
@@ -61,9 +62,9 @@ Mac 的系统 API 和本机 TCP 回环均有初步证据。API 37 模拟器验�
 
 ## 完成阶段 0 还需的验证
 
-1. 用 USB 数据线连接 Android 手机，开启 USB 调试并确认授权；记录手机型号和 Android 版本。
+1. 用 USB 数据线连接 Android device，开启 USB 调试并确认授权；通过 ADB 核对设备型号与系统版本。
 2. 在 Mac 与手机接入同一可信 Wi-Fi 后，使用合成测试值验证双向 TCP/TLS、Bonjour/mDNS 发现及错误凭证拒绝；再检查访客网络或客户端隔离（可选）。
-3. 以合成文本验证 Mac 通用 pasteboard 的变化计数和写入；在实体 Android 手机复测前台读取、后台限制及前台/后台写入提示。测试不记录剪贴板正文。
+3. 以合成文本验证 Mac 通用 pasteboard 的变化计数和写入；在 Android device 上复测前台读取、后台限制及前台/后台写入提示。测试不记录剪贴板正文。
 4. 完成 TLS 证书 pin、Android P-256 签名/挑战、重放拒绝和撤销实验；exporter 安全码保持可选。
 
 完成以上双机、系统剪贴板和认证实验后，再汇总阶段 0 验收结论，并交用户审核技术路线；此前不进入客户端开发。
