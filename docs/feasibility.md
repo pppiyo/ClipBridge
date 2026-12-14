@@ -1,6 +1,6 @@
 # ClipBridge 可行性验证（阶段 0）
 
-状态：初步调查及 API 37 模拟器剪贴板探针完成；真实 Android 与局域网设备实验待完成。本文不是客户端实现，也不代表阶段 0 已验收。
+状态：初步调查及 Android 17 模拟器、Android device Android 16 剪贴板探针完成；局域网与安全互操作实验待完成。本文不是客户端实现，也不代表阶段 0 已验收。
 
 日期：2026-12-14  
 范围：个人使用的 Android ↔ macOS，同一可信局域网，纯文本，不使用云中继，不保存剪贴板历史。
@@ -9,7 +9,7 @@
 
 目标可行，但“Android 复制后无操作、后台自动同步”不能作为可靠承诺。建议先验证并实现 Android 用户主动发送、Mac 收到后更新系统剪贴板；Mac → Android 的自动接收和写入需依目标手机、应用前后台状态继续实测。
 
-Mac 的系统 API 和本机 TCP 回环均有初步证据。API 37 模拟器验证了前台可读、回到主屏幕后后台检查为空；实体手机及双机 Wi-Fi 仍未测试，因此尚未验证 mDNS、跨设备 TLS、配对及实体设备剪贴板行为。
+Mac 的系统 API 和本机 TCP 回环均有初步证据。API 37 模拟器与 Android device（Android 16/API 36）都验证了前台可读、回到主屏幕后后台检查为空；尚未验证 Mac 与实体手机之间的 mDNS、跨设备 TLS 和配对。
 
 ## 环境检查
 
@@ -20,7 +20,7 @@ Mac 的系统 API 和本机 TCP 回环均有初步证据。API 37 模拟器验�
 | Xcode 模拟器 | `simctl` 无法连接 CoreSimulator 服务；本项目 Android ↔ macOS 阶段不依赖 iOS 模拟器 |
 | Android 工具链 | Android Studio、API 37 SDK/系统映像、Build Tools 36.0.0 和 ADB 37.0.3 已安装；Studio 自带 Java Runtime |
 | Android 模拟器 | `Medium_Phone_API_37.0` 已启动，ADB 识别为 `Android emulator`；Android 17/API 37 |
-| Android 手机 | Android device、Android 16（用户提供）；ADB 当前未发现实体手机，USB 调试连接待验证 |
+| Android 手机 | Android device Android device、Android 16/API 36；ADB 已识别并获授权 |
 | 同一 Wi-Fi | 本轮无法确认；系统未能读取当前 Wi-Fi 状态 |
 
 ## 最小实验
@@ -42,6 +42,8 @@ Mac 的系统 API 和本机 TCP 回环均有初步证据。API 37 模拟器验�
 - Android 官方说明：Android 10（API 29）及以上限制后台应用读取前台应用剪贴板内容；因此应把 Android 打开应用后主动点按发送作为可靠基线。[Android：安全处理剪贴板](https://developer.android.com/privacy-and-security/risks/secure-clipboard-handling)
 - 在 API 37 模拟器上运行一次性探针（target API 37，无网络权限）：用户操作按钮写入固定合成标记，前台读取状态为 `readable`、字符数 35；安排一次读取并立即回到主屏幕后，状态为 `empty`、字符数 0。探针只在本地保存这两个元数据，不显示或保存正文。
 - 该结果验证了本模拟器中前台主动读取可用、后台不能作为可靠读取路径；没有验证实体手机、不同来源应用、后台写入体验或其他厂商行为。
+- 在实体 Android device Android device（Android 16/API 36）运行一次性探针：用户先复制固定合成标记并确认后，前台读取为 `readable`、长度 34、与标记匹配；安排一次读取并回到主屏幕 12 秒后，结果为 `empty`、长度 0。探针只显示/保存状态、长度和匹配布尔值，不显示或保存正文；完成后已卸载。
+- 该结果是此机型当前系统版本下的实测，不代表所有 Android 设备、剪贴板来源应用或后台生命周期都完全相同。
 
 ### 局域网发现与权限
 
@@ -54,7 +56,7 @@ Mac 的系统 API 和本机 TCP 回环均有初步证据。API 37 模拟器验�
 
 | 风险 | 等级 | 结论与处理 |
 |---|---|---|
-| Android 后台自动读取剪贴板 | 高 | 系统限制明确；以用户主动打开应用并点击“发送剪贴板”为首版可靠流程，不做隐蔽监听 |
+| Android 后台自动读取剪贴板 | 高 | 官方限制与 API 37 模拟器、Android device Android 16 实测均显示后台检查为空；以用户主动打开应用并点击“发送剪贴板”为首版可靠流程，不做隐蔽监听 |
 | Android 后台接收/写入体验 | 中高 | 进程存活、通知和系统剪贴板行为尚未在目标手机实测；先以 Android 前台接收作为验收基线 |
 | mDNS 与局域网可达性 | 中高 | Apple/Android 都有本地网络权限要求；访客网络、路由器隔离和 API 37 授权路径待真机验证；保留手动地址作为发现失败的备选 |
 | TLS、设备身份和配对互操作 | 高 | ADR 与安全设计草案倾向证书 TLS + QR 公钥指纹固定 + Android 设备签名；架构草案仍保留外部 PSK 表述，阶段 1 审核时必须统一。仍需实测 TLS 1.3、错误 pin 拒绝、P-256 签名和撤销。exporter 安全码只有在两端验证一致后才可采用；不自制密码协议 |
@@ -62,9 +64,8 @@ Mac 的系统 API 和本机 TCP 回环均有初步证据。API 37 模拟器验�
 
 ## 完成阶段 0 还需的验证
 
-1. 用 USB 数据线连接 Android device，开启 USB 调试并确认授权；通过 ADB 核对设备型号与系统版本。
-2. 在 Mac 与手机接入同一可信 Wi-Fi 后，使用合成测试值验证双向 TCP/TLS、Bonjour/mDNS 发现及错误凭证拒绝；再检查访客网络或客户端隔离（可选）。
-3. 以合成文本验证 Mac 通用 pasteboard 的变化计数和写入；在 Android device 上复测前台读取、后台限制及前台/后台写入提示。测试不记录剪贴板正文。
-4. 完成 TLS 证书 pin、Android P-256 签名/挑战、重放拒绝和撤销实验；exporter 安全码保持可选。
+1. 在 Mac 与手机接入同一可信 Wi-Fi 后，使用合成测试值验证双向 TCP/TLS、Bonjour/mDNS 发现及错误凭证拒绝；再检查访客网络或客户端隔离（可选）。
+2. 以合成文本验证 Mac 通用 pasteboard 的变化计数和写入；在 Android device 上验证 Android 收到文本后的前台/后台写入提示。前台/后台读取限制已在模拟器和实体机完成验证。测试不记录剪贴板正文。
+3. 完成 TLS 证书 pin、Android P-256 签名/挑战、重放拒绝和撤销实验；exporter 安全码保持可选。
 
 完成以上双机、系统剪贴板和认证实验后，再汇总阶段 0 验收结论，并交用户审核技术路线；此前不进入客户端开发。
