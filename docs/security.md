@@ -19,7 +19,7 @@
 1. 用户在 Mac 选择添加设备。Mac 生成 CSPRNG 的 32-byte 配对秘密 `pairSecret`、随机 128-bit `pairingId` 及单调计时器截止点 120 秒。二维码字段为：`v`、`pairingId`、Mac 临时地址/端口或 Bonjour 服务提示、Mac TLS 公钥 SHA-256 指纹、`pairSecret`、`expiresAt`（仅提示）。不含长期私钥、长期 token 或剪贴板内容。二维码是临时配对能力，不是长期登录凭证。
 2. 配对窗口内，Mac 仅允许创建待确认会话。Android 扫码后连到候选地址，必须通过标准证书 TLS 并校验二维码中的 Mac 公钥指纹。TLS 建立后的安全会话承载临时配对请求；`pairSecret` 只授权短时配对窗口，不自行充当 TLS PSK 或派生密钥。第一个登记为待确认的客户端原子占用 `pairingId`，其它连接拒绝。
 3. 若 exporter 已通过跨平台验证，双方可用相同 label/context 显示六位安全验证码并逐位比较。安全码只用于人工比对，不用于加密、认证或派生密钥。若 exporter 不兼容，则使用 QR 指纹、TLS 身份验证和双方确认；不得自行拼接 transcript 散列替代标准 exporter。任一方未确认/不匹配即取消。
-4. 确认完成后，由 Android 在 Keystore 生成长期 Ed25519 签名身份密钥（若设备/API 不支持所需曲线，阶段 2/3 必须确定成熟替代曲线，如 P-256）；Mac 在 Keychain/Secure Enclave 可用时生成长期 P-256 签名密钥。通过已认证 TLS 会话交换公钥、设备 ID、显示名称及签名；对端验证签名绑定当前握手 transcript、公钥指纹和设备 ID。双方持久化对方公钥/指纹；擦除 `pairSecret` 和临时状态。每端确认前不得传输剪贴板消息。
+4. 双方确认后，Android 在 Keystore 生成长期 P-256（`secp256r1`）ECDSA/SHA-256 签名身份密钥；Mac 在 Keychain/Secure Enclave 可用时生成长期 P-256 签名密钥。通过已认证 TLS 会话交换公钥、设备 ID、显示名称及签名；对端验证签名绑定当前握手 transcript、公钥指纹和设备 ID。双方持久化对方公钥/指纹；擦除 `pairSecret` 和临时状态。每端确认前不得传输剪贴板消息。
 5. `pairingId` 一旦被占用即不可再次使用，无论成功或失败。成功、用户取消、120 秒超时、握手失败或进程重启均关闭窗口并擦除秘密；再次配对必须由 Mac 生成新 QR。对失败尝试限速，过期按 Mac 单调时钟判断，墙钟 `expiresAt` 仅供界面提示。
 
 六位码是用户确认“双方连在同一会话”的辅助通道，不替代 TLS 身份验证。二维码窃取者不能在用户确认前取得长期授权；仍可抢先连接使合法用户配对失败，因此 UI 应明确显示请求设备并允许取消/重新生成。
@@ -29,11 +29,11 @@
 - **密钥交换/传输加密**：优先标准证书认证 TLS 1.3，使用临时 (EC)DHE 建立每会话密钥。Apple Network.framework 不支持 TLS 1.3 PSK，故不采用 TLS 外部 PSK 方案。只使用系统 TLS 栈或成熟 TLS 库，不实现密码算法。明确禁用 0-RTT 应用数据，避免早期数据重放。
 - **服务器身份**：Mac 长期 TLS 签名公钥自签名证书的 SPKI SHA-256 指纹在 QR 中带外绑定。Android 首次配对校验该指纹；以后严格固定已配对 Mac 公钥。证书可更新但公钥不变；更换身份密钥须通过旧密钥签署轮换记录或重新配对，绝不静默接受新指纹。
 - **客户端身份**：TLS 服务器证书验证只认证 Mac，不自动认证 Android。TLS 建立后，Android 用长期设备签名私钥对 TLS exporter 派生的连接绑定值、server challenge、设备 ID、sessionId 签名；Mac 用登记的公钥验证并核对撤销表。Mac 也对 challenge 签名，客户端验证其配对公钥。此为应用层双向设备认证，避免依赖 TLS 客户端证书支持差异。
-- **身份与存储**：随机 128-bit deviceId；身份密钥本身作为身份根。Mac Keychain 保存 TLS 私钥、Mac 身份私钥和配对设备公钥/状态；Android Keystore 保存不可导出的设备签名私钥及用于本地记录加密的密钥，应用私有存储保存加密后的 Mac 公钥/设备信息。硬件保护能力因设备而异，不假定必有 Secure Enclave/StrongBox。具体算法支持需实现阶段验证。
+- **身份与存储**：随机 128-bit deviceId；身份密钥本身作为身份根。Mac Keychain 保存 TLS 私钥、Mac 身份私钥和配对设备公钥/状态；Android Keystore 保存不可导出的 P-256 设备签名私钥及用于本地记录加密的密钥，应用私有存储保存加密后的 Mac 公钥/设备信息。阶段 0 临时探针已在目标 Android 设备成功生成并使用 Android Keystore P-256 密钥完成 Mac 验签；该实验没有检查密钥是否由 TEE/StrongBox 硬件保护，因此产品不能假定必有硬件保护。
 - **TLS 的三层含义**：传输加密防被动窃听；证书固定验证服务器确为此前配对的 Mac；设备签名挑战验证客户端为获准 Android。处于同一 Wi-Fi 不构成认证。二维码指纹带外绑定初始服务器身份，安全码（如互操作验证可用）及双边确认降低错误配对风险。
 - **轮换/撤销**：设备签名私钥轮换需旧私钥签署新公钥，双方确认并原子更新；旧钥失效后拒绝旧身份。撤销移除获准公钥、加入本地拒绝记录并立刻断开连接。Mac 是最终接入授权表的权威；Mac 端应用数据丢失时应重新配对所有设备。卸载/清除数据即身份丢失；重装产生新密钥与 deviceId，必须重新配对，不恢复可用的旧授权。
 - TLS 1.3、RFC 8446 的 PSK+(EC)DHE、Android Keystore/Apple Keychain 是成熟机制；将其组合成上述业务流程仍需严格按标准实现、互操作测试和安全审查。不得自行定义 KDF 或加密算法。
 
 ## 实现前须冻结
 
-阶段 1.2 调查显示 Apple Network.framework TLS-PSK 不支持 TLS 1.3；TLS 外部 PSK 不再作为方案。详见 [crypto-interoperability.md](crypto-interoperability.md)。仍须在实际 macOS/Android 工具链验证 TLS 1.3 证书连接、TLS exporter、P-256 签名互操作和错误身份拒绝；完成前不进入客户端实现。
+阶段 1.2 调查显示 Apple Network.framework TLS-PSK 不支持 TLS 1.3；TLS 外部 PSK 不再作为方案。详见 [crypto-interoperability.md](crypto-interoperability.md)。阶段 0 临时探针已验证 TLS 1.3 证书连接、正确/错误公钥 pin、P-256 签名互操作和撤销处理。完整 QR 配对、双方确认及 exporter（若要用于安全码）仍须验证；完整配对协议也须经用户审核后，才能开始客户端实现。
