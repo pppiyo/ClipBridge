@@ -1,6 +1,6 @@
 # ClipBridge 方案 B 密码学验证计划（阶段 1.3）
 
-状态：计划执行中；真机临时探针已验证 TLS 1.3、正确/错误 SPKI pin、Android Keystore P-256 挑战签名由 Mac 验证、新 challenge 下的旧签名重放拒绝，以及撤销后和服务重启后的重连拒绝。完整 QR 配对、活动连接即时断开、exporter 与应用协议测试仍未完成。仅使用虚构测试数据，不读取系统剪贴板。
+状态：计划执行中；真机临时探针已验证 TLS 1.3、正确/错误 SPKI pin、Android Keystore P-256 挑战签名由 Mac 验证、新 challenge 下的旧签名重放拒绝、撤销后和服务重启后的重连拒绝，以及活动 TLS 会话撤销后立即断开。完整 QR 配对、exporter 与应用协议测试仍未完成。仅使用虚构测试数据，不读取系统剪贴板。
 
 ## 推荐架构
 
@@ -114,7 +114,7 @@ Mac challenge ID 标记为单次使用，认证通过或失败后消费；至少
 
 ### 实验 G：撤销后拒绝原设备
 
-阶段 0 临时真机实验已验证：Mac 登记 Android 测试公钥后撤销，再连接返回 `REVOKED_DEVICE`；停止并重启 Swift/Network.framework TLS 1.3 服务后，同一设备仍被拒绝。该探针未验证已有长连接的即时断开或重新配对流程。
+阶段 0 临时真机实验已验证：Mac 登记 Android 测试公钥后撤销，再连接返回 `REVOKED_DEVICE`；停止并重启 Swift/Network.framework TLS 1.3 服务后，同一设备仍被拒绝。另在已认证的活动 TLS 会话期间触发撤销，用户确认 Mac 关闭会话且手机探针报告收到撤销事件、连接关闭。完整重新配对流程仍未验证。
 
 - **前置条件：** E/F 通过；Mac 测试授权表有一台临时 Android 公钥登记；可重启 Mac server。
 - **执行方法：** Android 正常认证；Mac 撤销该 deviceId、关闭已连接会话、持久化撤销状态；同一 Android 随即重连，再重启 Mac 服务后重连。

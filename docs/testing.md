@@ -1,6 +1,6 @@
 # ClipBridge 测试计划（阶段 1）
 
-状态：阶段 0 初步调查见 [feasibility.md](feasibility.md)，设备实验仍待完成；以下是计划，不代表已执行。所有实验使用无敏感内容的固定测试字符串；测试日志不得输出正文。
+状态：阶段 0 初步调查与已执行实验见 [feasibility.md](feasibility.md)；仍有设备及集成实验待完成。以下是测试计划，不代表所有项目均已执行。所有实验使用无敏感内容的固定测试字符串；测试日志不得输出正文。
 
 ## 测试环境准备
 
@@ -36,4 +36,4 @@
 
 ## 阶段 0 实验进度
 
-已通过：命名临时 pasteboard 的固定标记写入/读回；Mac 通用 pasteboard 变化计数及单次合成文本读写；Mac 本机 TCP 合成消息与 ACK；Android 原生 NSD 发现/解析、TCP 请求/响应；实体 Android 设备 TLS 1.3 正确 pin、错误 pin 拒绝、Android Keystore P-256 挑战签名由 Mac 验证、新 challenge 下的旧签名重放拒绝、撤销设备重连拒绝及 Mac 服务重启后仍拒绝；实体设备合成标记前台写入及明确触发的后台写入后可粘贴；API 37 模拟器及实体设备前台读取成功、后台读取探针返回空。尚未通过或未执行：完整 QR 配对/双方确认、活动连接即时断开、App 持续监测和循环抑制。具体环境、风险和待办步骤见 [feasibility.md](feasibility.md)。
+已通过：命名临时 pasteboard 的固定标记写入/读回；Mac 通用 pasteboard 变化计数及单次合成文本读写；Mac 本机 TCP 合成消息与 ACK；Android 原生 NSD 发现/解析、TCP 请求/响应；实体 Android 设备 TLS 1.3 正确 pin、错误 pin 拒绝、Android Keystore P-256 挑战签名由 Mac 验证、新 challenge 下的旧签名重放拒绝、撤销设备重连拒绝、Mac 服务重启后仍拒绝，以及活动 TLS 会话期间撤销后立即断开；实体设备合成标记前台写入及明确触发的后台写入后可粘贴；API 37 模拟器及实体设备前台读取成功、后台读取探针返回空。尚未通过或未执行：完整 QR 配对/双方确认、App 持续监测和循环抑制。具体环境、风险和待办步骤见 [feasibility.md](feasibility.md)。
