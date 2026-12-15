@@ -9,7 +9,7 @@
 | Mac 构建与测试 | Xcode、macOS SDK | ✅ Xcode 27.x 与 macOS 27.x SDK 可用 |
 | Android 构建与模拟测试 | Android Studio、SDK、`adb`、API 37 模拟器 | ✅ 已安装；`Android emulator` 可用 |
 | 真机验证 | 实体 Android 设备、Android 16/API 36、USB 调试 | ✅ ADB 已识别并授权 |
-| 局域网通信 | Mac 与手机连接同一 Wi-Fi | ✅ Android 原生 NSD 发现/解析、TCP 请求/响应，以及 TLS 1.3 正确 pin、错误 pin 拒绝、P-256 挑战验签和旧挑战签名重放拒绝通过；完整配对流程待验证 |
+| 局域网通信 | Mac 与手机连接同一 Wi-Fi | ✅ Android 原生 NSD 发现/解析、TCP 请求/响应，以及 TLS 1.3 正确 pin、错误 pin 拒绝、P-256 挑战验签、重放拒绝、撤销后重连拒绝和服务重启后仍拒绝通过；完整 QR 配对待验证 |
 
 ## 协议与安全
 
@@ -36,4 +36,4 @@
 
 ## 阶段 0 实验进度
 
-已通过：命名临时 pasteboard 的固定标记写入/读回；Mac 通用 pasteboard 变化计数及单次合成文本读写；Mac 本机 TCP 合成消息与 ACK；Android 原生 NSD 发现/解析、TCP 请求/响应；实体 Android 设备 TLS 1.3 正确 pin、错误 pin 拒绝、Android Keystore P-256 挑战签名由 Mac 验证及新 challenge 下的旧签名重放拒绝；实体设备合成标记前台写入及明确触发的后台写入后可粘贴；API 37 模拟器及实体设备前台读取成功、后台读取探针返回空。尚未通过或未执行：完整二维码配对/双方确认、设备撤销、App 持续监测和循环抑制。具体环境、风险和待办步骤见 [feasibility.md](feasibility.md)。
+已通过：命名临时 pasteboard 的固定标记写入/读回；Mac 通用 pasteboard 变化计数及单次合成文本读写；Mac 本机 TCP 合成消息与 ACK；Android 原生 NSD 发现/解析、TCP 请求/响应；实体 Android 设备 TLS 1.3 正确 pin、错误 pin 拒绝、Android Keystore P-256 挑战签名由 Mac 验证、新 challenge 下的旧签名重放拒绝、撤销设备重连拒绝及 Mac 服务重启后仍拒绝；实体设备合成标记前台写入及明确触发的后台写入后可粘贴；API 37 模拟器及实体设备前台读取成功、后台读取探针返回空。尚未通过或未执行：完整 QR 配对/双方确认、活动连接即时断开、App 持续监测和循环抑制。具体环境、风险和待办步骤见 [feasibility.md](feasibility.md)。
